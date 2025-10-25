@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>EPI - Interface Gestionnaire</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans p-6">
+  <div class="max-w-3xl mx-auto bg-white shadow-xl rounded-2xl p-6">
+    <h1 class="text-3xl font-bold mb-6 text-center text-blue-700">Interface Gestionnaire 👩‍💼</h1>
+
+    <!-- Onglets -->
+    <div class="flex space-x-4 mb-4">
+      <button id="tabDemandes" class="bg-blue-600 text-white px-4 py-2 rounded-lg">📄 Demandes</button>
+      <button id="tabStocks" class="bg-gray-200 px-4 py-2 rounded-lg">📦 Stocks</button>
+    </div>
+
+    <!-- Section Demandes -->
+    <div id="sectionDemandes">
+      <h3 class="text-xl font-semibold mb-2">Demandes reçues</h3>
+      <ul id="demandesList" class="space-y-2"></ul>
+    </div>
+
+    <!-- Section Stocks -->
+    <div id="sectionStocks" class="hidden">
+      <h3 class="text-xl font-semibold mb-2">Gestion des stocks</h3>
+      <ul id="stocksList" class="space-y-2"></ul>
+    </div>
+  </div>
+
+  <script>
+    const baseUrl = "http://localhost:5000";
+
+    // --- 🔄 CHARGER LES DEMANDES ---
+    async function chargerDemandes() {
+      const res = await fetch(`${baseUrl}/api/demandes`);
+      const demandes = await res.json();
+      const list = document.getElementById('demandesList');
+      list.innerHTML = '';
+
+      demandes.forEach(d => {
+        const li = document.createElement('li');
+        li.className = "border rounded-lg p-3 bg-gray-50 flex justify-between items-center";
+        li.innerHTML = `
+          <span>Demande #${d.id} - Employé ${d.employeId} pour EPI ${d.epiId} 
+          <strong>(${d.status})</strong></span>
+          <div class="space-x-2">
+            <button onclick="changerStatut(${d.id}, 'acceptée')" 
+                    class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg">Accepter</button>
+            <button onclick="changerStatut(${d.id}, 'refusée')" 
+                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg">Refuser</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    async function changerStatut(id, statut) {
+      await fetch(`${baseUrl}/api/demandes/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: statut })
+      });
+      chargerDemandes();
+    }
+
+    // --- 📦 CHARGER LES STOCKS ---
+    async function chargerStocks() {
+      const res = await fetch(`${baseUrl}/api/epis`);
+      const epis = await res.json();
+      const list = document.getElementById('stocksList');
+      list.innerHTML = '';
+
+      epis.forEach(epi => {
+        const li = document.createElement('li');
+        li.className = "border rounded-lg p-3 bg-gray-50 flex justify-between items-center";
+        li.innerHTML = `
+          <span class="font-medium">${epi.nom}</span>
+          <div class="flex items-center space-x-3">
+            <button onclick="modifierStock(${epi.id}, ${epi.stock - 1})"
+                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg">➖</button>
+            <span class="font-semibold text-lg">${epi.stock}</span>
+            <button onclick="modifierStock(${epi.id}, ${epi.stock + 1})"
+                    class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg">➕</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    async function modifierStock(id, nouveauStock) {
+      if (nouveauStock < 0) return alert("❌ Stock ne peut pas être négatif !");
+      await fetch(`${baseUrl}/api/epis/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stock: nouveauStock })
+      });
+      chargerStocks();
+    }
+
+    // --- 🧭 GESTION DES ONGLETS ---
+    const tabDemandes = document.getElementById('tabDemandes');
+    const tabStocks = document.getElementById('tabStocks');
+    const sectionDemandes = document.getElementById('sectionDemandes');
+    const sectionStocks = document.getElementById('sectionStocks');
+
+    tabDemandes.addEventListener('click', () => {
+      sectionDemandes.classList.remove('hidden');
+      sectionStocks.classList.add('hidden');
+      tabDemandes.classList.add('bg-blue-600', 'text-white');
+      tabStocks.classList.remove('bg-blue-600', 'text-white');
+      tabStocks.classList.add('bg-gray-200');
+      chargerDemandes();
+    });
+
+    tabStocks.addEventListener('click', () => {
+      sectionDemandes.classList.add('hidden');
+      sectionStocks.classList.remove('hidden');
+      tabStocks.classList.add('bg-blue-600', 'text-white');
+      tabDemandes.classList.remove('bg-blue-600', 'text-white');
+      tabDemandes.classList.add('bg-gray-200');
+      chargerStocks();
+    });
+
+    // Charger par défaut les demandes
+    chargerDemandes();
+  </script>
+</body>
+</html>
+
+

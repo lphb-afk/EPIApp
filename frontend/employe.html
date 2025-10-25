@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>EPI - Interface Employé 👷</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col items-center p-6">
+
+  <h1 class="text-3xl font-bold mb-6">Interface Employé 👷</h1>
+
+  <div class="bg-white shadow-lg rounded-2xl p-6 w-full max-w-md mb-8">
+    <h2 class="text-xl font-semibold mb-4">Liste des EPI disponibles</h2>
+    <ul id="epiList" class="space-y-2"></ul>
+  </div>
+
+  <div class="bg-white shadow-lg rounded-2xl p-6 w-full max-w-md">
+    <h2 class="text-xl font-semibold mb-4">Faire une demande</h2>
+    <div class="flex space-x-2">
+      <input type="number" id="epiId" placeholder="ID de l’EPI"
+             class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <button id="demandeBtn"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+        Envoyer
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const baseUrl = "http://localhost:5000";
+
+    // Charger les EPI
+    async function chargerEpis() {
+      const res = await fetch(`${baseUrl}/api/epis`);
+      const epis = await res.json();
+      const list = document.getElementById('epiList');
+      list.innerHTML = '';
+      epis.forEach(epi => {
+        const li = document.createElement('li');
+        li.className = "border rounded-lg p-3 flex justify-between items-center bg-gray-50";
+        li.textContent = `${epi.id}. ${epi.nom} (Stock: ${epi.stock})`;
+        list.appendChild(li);
+      });
+    }
+
+    // Faire une demande
+    document.getElementById('demandeBtn').addEventListener('click', async () => {
+      const id = parseInt(document.getElementById('epiId').value);
+      await fetch(`${baseUrl}/api/demandes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ employeId: 1, epiId: id })
+      });
+      alert("✅ Demande envoyée !");
+    });
+
+    chargerEpis();
+  </script>
+</body>
+</html>
+

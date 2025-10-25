@@ -1,0 +1,53 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build
+dist/
+out/
+build/
+.DS_Store
+
+# Electron
+*.asar
+*.db
+*.sqlite
+*.sqlite3
+
+# macOS
+Icon?
+.AppleDouble
+.LSOverride
+__MACOSX/
+
+# Env
+.env
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build
+dist/
+out/
+build/
+.DS_Store
+
+# Electron
+*.asar
+*.db
+*.sqlite
+*.sqlite3
+
+# macOS
+Icon?
+.AppleDouble
+.LSOverride
+__MACOSX/
+
+# Env
+.env
+
